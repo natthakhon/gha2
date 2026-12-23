@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 
 namespace githubaction_one.Controllers
 {
@@ -26,9 +27,16 @@ namespace githubaction_one.Controllers
         [HttpGet("GetData")]
         public async Task<string> GetData()
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
+            string? userId = configuration["DbCredentials:UserId"];
+            string? password = configuration["DbCredentials:Password"];
+            var csBuilder = new SqlConnectionStringBuilder(configuration.GetConnectionString("DefaultConnection"))
+            {
+                UserID = userId,
+                Password = password
+            };
+            var connectionString = csBuilder.ConnectionString;
             var dataManager = new datamanager();
             return await dataManager.GetData(connectionString);
-        }    }
+        }    
+    }
 }
