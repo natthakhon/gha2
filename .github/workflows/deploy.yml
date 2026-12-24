@@ -47,7 +47,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy container
-        shell: pwsh
+        shell: powershell
         env:
           SQL_CONN_STR: ${{ secrets.SQL_CONN_STR }}
           DB_USER_ID: ${{ secrets.DB_USER_ID }}
