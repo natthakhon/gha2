@@ -32,3 +32,24 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.IMAGE_NAME }}:latest
+
+deploy:
+    needs: docker-push
+    runs-on: [self-hosted, windows]
+    steps:
+      - name: Deploy container
+        shell: pwsh
+        run: |
+          $img = "${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          docker pull $img
+          docker rm -f api-students
+          docker run -d --name api-students -p 8080:8080 --memory=1g --memory-swap=1g `
+            -e ASPNETCORE_ENVIRONMENT=Development `
+            -e "ConnectionStrings__DefaultConnection=$env:SQL_CONN_STR" `
+            -e "DbCredentials__UserId=$env:DB_USER_ID" `
+            -e "DbCredentials__Password=$env:DB_PASSWORD" `
+            $img
+        env:
+          SQL_CONN_STR: ${{ secrets.SQL_CONN_STR }}
+          DB_USER_ID: ${{ secrets.DB_USER_ID }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
