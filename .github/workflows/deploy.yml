@@ -1,6 +1,6 @@
 name: Build and Deploy API
 
-"on":
+on:
   push:
     branches: [ "main" ]
 
@@ -33,12 +33,25 @@ jobs:
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.IMAGE_NAME }}:latest
 
-deploy:
+  deploy:
     needs: docker-push
     runs-on: [self-hosted, windows]
+    permissions:
+      packages: read
     steps:
+      - name: Log in to GHCR on runner
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Deploy container
         shell: pwsh
+        env:
+          SQL_CONN_STR: ${{ secrets.SQL_CONN_STR }}
+          DB_USER_ID: ${{ secrets.DB_USER_ID }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           $img = "${{ env.IMAGE_NAME }}:${{ github.sha }}"
           docker pull $img
@@ -49,7 +62,3 @@ deploy:
             -e "DbCredentials__UserId=$env:DB_USER_ID" `
             -e "DbCredentials__Password=$env:DB_PASSWORD" `
             $img
-        env:
-          SQL_CONN_STR: ${{ secrets.SQL_CONN_STR }}
-          DB_USER_ID: ${{ secrets.DB_USER_ID }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
