@@ -37,6 +37,11 @@ namespace githubaction_one.Controllers
             var connectionString = csBuilder.ConnectionString;
             var dataManager = new datamanager();
             return await dataManager.GetData(connectionString);
-        }    
+        }
+        [HttpGet("test")]
+        public string test()
+        {
+            return "test";
+        }
     }
 }
