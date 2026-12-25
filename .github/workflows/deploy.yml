@@ -25,6 +25,7 @@ jobs:
         run: dotnet test githubaction_onr_test/githubaction_onr_test.csproj -c Release --no-restore
 
   docker-push:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
