@@ -74,8 +74,11 @@ jobs:
           docker pull $img
           docker rm -f api-students
           docker run -d --name api-students -p 8080:8080 --memory=1g --memory-swap=1g `
-            -e ASPNETCORE_ENVIRONMENT=Development `
+            -e ASPNETCORE_ENVIRONMENT=Production `
             -e "ConnectionStrings__DefaultConnection=$env:SQL_CONN_STR" `
             -e "DbCredentials__UserId=$env:DB_USER_ID" `
             -e "DbCredentials__Password=$env:DB_PASSWORD" `
             $img
+          Start-Sleep -Seconds 5
+          Invoke-WebRequest -Uri "http://localhost:8080/test" -UseBasicParsing | Out-Null
+          docker image prune -f
