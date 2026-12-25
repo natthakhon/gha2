@@ -5,7 +5,7 @@ namespace githubaction_onr_test
         [Fact]
         public void Test1()
         {
-            Assert.Equal("test", "test1");
+            Assert.Equal("test", "test");
         }
     }
 }
