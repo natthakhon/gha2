@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="githubaction_one/githubaction_one.csproj" />
+  <Project Path="githubaction_onr_test/githubaction_onr_test.csproj" />
 </Solution>
